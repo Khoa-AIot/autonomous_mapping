@@ -1,0 +1,56 @@
+# SIMULATION ONLY copy of yumi_robot_pkg/config/rear_lidar_filter_270.yaml
+# (Dae, 2026-12-16): + min-range filter, wider self_body box. The robot's own
+# file is unchanged. Used by sim_exploration.launch.py unless
+# lidar_filter_rear:=<other file> is given.
+scan_rear_filter:
+  ros__parameters:
+    # Sim LiDARs that hit their own housing report exactly range_min (0.15 m):
+    # drop everything up to 0.16 m before the other filters.
+    filter1:
+      name: min_range
+      type: laser_filters/LaserScanRangeFilter
+      params:
+        use_message_range_limits: false
+        lower_threshold: 0.16
+        upper_threshold: 100.0
+        lower_replacement_value: .nan
+        upper_replacement_value: .inf
+    filter2:
+      name: rear_270
+      type: laser_filters/LaserScanAngularBoundsFilterInPlace
+      params:
+        lower_angle: -1.5707963268
+        upper_angle: 0.0
+        wrap_angle: true
+        replace_with_nan: true
+    # Mixed-pixel "veil" points between a near edge and the background.
+    filter3:
+      name: shadows
+      type: laser_filters/ScanShadowsFilter
+      params:
+        min_angle: 10.0
+        max_angle: 170.0
+        neighbors: 1
+        window: 1
+    # Isolated returns (dust, glare): fewer than 2 neighbours within 0.15 m.
+    filter4:
+      name: speckle
+      type: laser_filters/LaserScanSpeckleFilter
+      params:
+        filter_type: 1
+        max_range: 6.0
+        max_range_difference: 0.15
+        filter_window: 2
+    # Own body incl. LiDAR mounts at the corners (sim: 1.03 x 0.70 m wheels, mounts to x 0.58).
+    filter5:
+      name: self_body
+      type: laser_filters/LaserScanBoxFilter
+      params:
+        box_frame: base_link
+        min_x: -0.62
+        max_x: 0.62
+        min_y: -0.40
+        max_y: 0.40
+        min_z: -0.5
+        max_z: 0.5
+        invert: false
