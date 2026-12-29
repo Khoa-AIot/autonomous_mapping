@@ -134,7 +134,7 @@ flowchart TB
     class VS,CM,VA safe;
 ```
 
-Khối xanh là phần tự dò trong repo này. Khối đỏ là chuỗi an toàn vận tốc: mọi lệnh đều phải đi qua, và chỉ `velocity_arbiter` được phát `/cmd_vel`.
+Khối xanh là phần tự dò trong repo này. Việc lập đường, bám đường và tránh va chạm do [Nav2](https://github.com/ros-navigation/navigation2) đảm nhiệm, xem [nguồn và giấy phép](#nguồn-bên-ngoài). Khối đỏ là chuỗi an toàn vận tốc: mọi lệnh đều phải đi qua, và chỉ `velocity_arbiter` được phát `/cmd_vel`.
 
 Một nhiệm vụ đi qua các trạng thái sau:
 
@@ -666,12 +666,49 @@ Thêm nhiều trường hợp và ý nghĩa từng dòng log ở [README của m
 
 ## Giấy phép và ghi nguồn
 
+### Code trong repo này
+
 | Phần | Tác giả | Giấy phép |
 | --- | --- | --- |
 | `frontier_exploration_ros2` | [Mert Güler](https://github.com/mertgulerx/frontier_exploration_ros2), có chỉnh sửa cho Yumi | [Apache-2.0](frontier_exploration_ros2/LICENSE) |
+| [`navigate_to_pose_backup_first.xml`](bounded_exploration_real/behavior_trees/navigate_to_pose_backup_first.xml) | [Nav2](https://github.com/ros-navigation/navigation2), sửa lại từ [`navigate_to_pose_w_replanning_and_recovery.xml`](https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml) để lùi trước, quay sau | Apache-2.0 |
 | Phần còn lại | [Khoa-AIot](https://github.com/Khoa-AIot) | [BSD-3-Clause](LICENSE) |
 
-Nếu dùng phần tìm frontier trong nghiên cứu, hãy trích dẫn tác giả gốc:
+### Nguồn bên ngoài
+
+Các phần mềm dưới đây được cài riêng, không nằm trong repo:
+
+| Phần mềm | Dùng để | Giấy phép |
+| --- | --- | --- |
+| [Nav2](https://github.com/ros-navigation/navigation2) ([tài liệu](https://docs.nav2.org/)) | điều hướng: đi từ chỗ đang đứng tới goal | tùy package, xem bảng dưới |
+| [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox) | dựng bản đồ và định vị từ LiDAR | LGPL |
+| [ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) | nền tảng giao tiếp giữa các node | tùy package |
+| [Gazebo](https://gazebosim.org/) | mô phỏng robot, LiDAR và môi trường | Apache-2.0 |
+
+Những package Nav2 mà dự án dùng:
+
+| Package | Vai trò với Yumi | Giấy phép |
+| --- | --- | --- |
+| [`nav2_smac_planner`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_smac_planner) | lập đường đi (Smac 2D) | Apache-2.0 |
+| [`nav2_regulated_pure_pursuit_controller`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_regulated_pure_pursuit_controller) | bám theo đường (RPP) | Apache-2.0 |
+| [`nav2_costmap_2d`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_costmap_2d) | bản đồ chi phí, lớp inflation và vùng cấm | BSD-3-Clause, Apache-2.0 |
+| [`nav2_bt_navigator`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_bt_navigator) | điều phối bằng cây hành vi | Apache-2.0 |
+| [`nav2_behaviors`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_behaviors) | động tác quay và lùi | Apache-2.0 |
+| [`nav2_velocity_smoother`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_velocity_smoother) | làm mượt vận tốc | Apache-2.0 |
+| [`nav2_collision_monitor`](https://github.com/ros-navigation/navigation2/tree/jazzy/nav2_collision_monitor) | giảm tốc hoặc dừng khi sắp va chạm | Apache-2.0 |
+
+### Trích dẫn
+
+Nếu dùng repo này trong nghiên cứu, hãy trích dẫn các công trình gốc:
+
+- **Tìm frontier:** M. Güler, [frontier_exploration_ros2](https://doi.org/10.5281/zenodo.22964253), 2026.
+- **Nav2:** S. Macenski và cộng sự, [The Marathon 2: A Navigation System](https://arxiv.org/abs/2003.00368), IROS 2020.
+- **Smac Planner:** S. Macenski và cộng sự, [Open-Source, Cost-Aware Kinematically Feasible Planning for Mobile and Surface Robotics](https://arxiv.org/abs/2401.13078), 2024.
+- **Regulated Pure Pursuit:** S. Macenski và cộng sự, [Regulated Pure Pursuit for Robot Path Tracking](https://arxiv.org/abs/2305.20026), Autonomous Robots, 2023.
+- **SLAM Toolbox:** S. Macenski, I. Jambrecic, [SLAM Toolbox: SLAM for the dynamic world](https://joss.theoj.org/papers/10.21105/joss.02783), JOSS, 2021.
+
+<details>
+<summary><b>BibTeX</b></summary>
 
 ```bibtex
 @software{guler2026frontier,
@@ -682,9 +719,43 @@ Nếu dùng phần tìm frontier trong nghiên cứu, hãy trích dẫn tác gi�
   doi       = {10.5281/zenodo.22964253},
   url       = {https://doi.org/10.5281/zenodo.22964253}
 }
+
+@InProceedings{macenski2020marathon2,
+  title     = {The Marathon 2: A Navigation System},
+  author    = {Macenski, Steve and Martín, Francisco and White, Ruffin and Ginés Clavero, Jonatan},
+  year      = {2020},
+  booktitle = {2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)},
+  url       = {https://github.com/ros-planning/navigation2},
+  pdf       = {https://arxiv.org/abs/2003.00368}
+}
+
+@article{macenski2024smac,
+  title   = {Open-Source, Cost-Aware Kinematically Feasible Planning for Mobile and Surface Robotics},
+  author  = {Steve Macenski and Matthew Booker and Josh Wallace},
+  year    = {2024},
+  journal = {Arxiv}
+}
+
+@article{macenski2023regulated,
+  title   = {Regulated Pure Pursuit for Robot Path Tracking},
+  author  = {Steve Macenski and Shrijit Singh and Francisco Martin and Jonatan Gines},
+  year    = {2023},
+  journal = {Autonomous Robots}
+}
+
+@article{macenski2021slam,
+  title   = {SLAM Toolbox: SLAM for the dynamic world},
+  author  = {Macenski, Steve and Jambrecic, Ivona},
+  year    = {2021},
+  journal = {Journal of Open Source Software},
+  volume  = {6},
+  number  = {61},
+  pages   = {2783},
+  doi     = {10.21105/joss.02783}
+}
 ```
 
-Dự án xây trên [ROS 2](https://docs.ros.org/en/jazzy/), [Nav2](https://docs.nav2.org/), [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox) và [Gazebo](https://gazebosim.org/).
+</details>
 
 <div align="center">
 
