@@ -62,5 +62,5 @@ Chi tiết: [robot thật](bounded_exploration_real/README.md), [mô phỏng](yu
 
 ## Nguồn và giấy phép
 
-- `frontier_exploration_ros2`: tác giả gốc mertgulerx, giấy phép Apache-2.0, có chỉnh sửa cho Yumi.
+- `frontier_exploration_ros2`: tác giả gốc Mert Güler ([repo gốc](https://github.com/mertgulerx/frontier_exploration_ros2)), giấy phép Apache-2.0, có chỉnh sửa cho Yumi.
 - `bounded_exploration_real`, `yumi_exploration_sim`: BSD-3-Clause.
