@@ -4,3 +4,5 @@ log/
 __pycache__/
 *.pyc
 yumi_exploration_sim/maps/
+PAPER/*.pdf
+!PAPER/Yumi_*.pdf
