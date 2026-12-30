@@ -52,8 +52,6 @@ def build_sim_urdf(source, stddev):
 
 def launch_sim(context):
     sim_share = Path(get_package_share_directory('yumi_exploration_sim'))
-    model_share = Path(get_package_share_directory('yumi_phat_bang'))
-    robot_share = Path(get_package_share_directory('yumi_robot_pkg'))
     explore_share = Path(get_package_share_directory('bounded_exploration_real'))
     slam_share = Path(get_package_share_directory('slam_toolbox'))
     gz_share = Path(get_package_share_directory('ros_gz_sim'))
@@ -61,13 +59,13 @@ def launch_sim(context):
 
     noise_on = _truthy(context, 'lidar_noise')
     stddev = float(_value(context, 'lidar_noise_stddev')) if noise_on else 0.0
-    urdf = build_sim_urdf(model_share / 'urdf' / 'yumi_phat_bang.sim.urdf', stddev)
+    urdf = build_sim_urdf(sim_share / 'urdf' / 'yumi_phat_bang.sim.urdf', stddev)
     with tempfile.NamedTemporaryFile('w', prefix='yumi_exploration_sim_', suffix='.urdf',
                                      dir='/tmp', delete=False, encoding='utf-8') as f:
         f.write(urdf)
         urdf_file = f.name
 
-    footprint = load_footprint(robot_share / 'config' / 'yumi_geometry.yaml')
+    footprint = load_footprint(sim_share / 'config' / 'yumi_geometry.yaml')
     # Sim model: drive wheels stick out to y = +-0.34 m (URDF), wider than the
     # 0.60 m body in yumi_geometry.yaml; widen the footprint for the sim only.
     width = float(_value(context, 'footprint_width_m'))
@@ -77,7 +75,7 @@ def launch_sim(context):
                      [-half_x, -width / 2], [-half_x, width / 2]]
     max_w = float(_value(context, 'max_angular_speed'))
     nav2_source = _value(context, 'nav2_params_file') or str(
-        robot_share / 'config' / 'nav2_gostraight.yaml')
+        sim_share / 'config' / 'nav2_gostraight.yaml')
     session_config = write_session_config(
         nav2_source, footprint, allow_unknown=_truthy(context, 'allow_unknown'),
         max_angular_speed=max_w, use_sim_time=True,
@@ -113,9 +111,10 @@ def launch_sim(context):
              parameters=[{'robot_description': urdf, **sim}], output='screen'),
         Node(package='ros_gz_bridge', executable='parameter_bridge', output='screen',
              parameters=[{'config_file': str(sim_share / 'config' / 'sim_bridge.yaml'), **sim}]),
-        Node(package='topic_tools', executable='throttle', name='clock_throttle',
-             arguments=['messages', '/sim/clock_raw', _value(context, 'clock_rate_hz'), '/clock'],
-             parameters=[{'use_sim_time': False}], output='screen'),
+        Node(package='yumi_exploration_sim', executable='clock_throttle', name='clock_throttle',
+             parameters=[{'use_sim_time': False, 'input_topic': '/sim/clock_raw',
+                          'output_topic': '/clock', 'rate_hz': float(_value(context, 'clock_rate_hz'))}],
+             output='screen'),
     ]
 
     # LiDAR pipeline, same topics as yumi_robot_pkg/lidar_processing.launch.py.
@@ -160,7 +159,7 @@ def launch_sim(context):
     # 0.1 = a cell stays occupied while >= 10 % of the beams through it hit;
     # objects that were removed (or people) then need ~9x as many clear scans.
     slam_params = yaml.safe_load(
-        (robot_share / 'config' / 'mapper_params_online_async.yaml').read_text())
+        (sim_share / 'config' / 'mapper_params_online_async.yaml').read_text())
     slam_params['slam_toolbox']['ros__parameters']['occupancy_threshold'] = float(
         _value(context, 'slam_occupancy_threshold'))
     with tempfile.NamedTemporaryFile('w', prefix='yumi_exploration_sim_slam_', suffix='.yaml',
@@ -174,9 +173,9 @@ def launch_sim(context):
             'slam_params_file': slam_params_file,
         }.items()))
 
-    actions.append(Node(package='yumi_robot_pkg', executable='velocity_arbiter',
+    actions.append(Node(package='yumi_exploration_sim', executable='velocity_arbiter',
                         name='velocity_arbiter', output='screen',
-                        parameters=[str(robot_share / 'config' / 'twist_mux.yaml'), sim]))
+                        parameters=[str(sim_share / 'config' / 'twist_mux.yaml'), sim]))
 
     # Nav2: identical node set and remappings as bounded_exploration_real/real.launch.py.
     nav_specs = [
@@ -255,7 +254,6 @@ def launch_sim(context):
 
 def generate_launch_description():
     sim_share = Path(get_package_share_directory('yumi_exploration_sim'))
-    model_share = Path(get_package_share_directory('yumi_phat_bang'))
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value=str(sim_share / 'worlds' /
                                                          'yumi_exploration_large.sdf')),
@@ -332,7 +330,7 @@ def generate_launch_description():
         SetEnvironmentVariable('ROS_AUTOMATIC_DISCOVERY_RANGE', 'LOCALHOST'),
         SetEnvironmentVariable('GZ_PARTITION', LaunchConfiguration('gz_partition')),
         SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', [
-            str(model_share.parent), os.pathsep,
+            str(sim_share.parent), os.pathsep,
             EnvironmentVariable('GZ_SIM_RESOURCE_PATH', default_value='')]),
         OpaqueFunction(function=launch_sim),
     ])

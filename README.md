@@ -163,31 +163,30 @@ stateDiagram-v2
 
 - Ubuntu 24.04, ROS 2 Jazzy, Nav2, SLAM Toolbox
 - Gazebo và `ros_gz` nếu chạy mô phỏng
-- Hai package `yumi_robot_pkg` (phần cứng, cấu hình Nav2, `velocity_arbiter`) và `yumi_phat_bang` (mô hình robot cho Gazebo) trong cùng workspace
+- **Trên branch `feat/standalone-sim`:** `yumi_exploration_sim` đã tích hợp sẵn URDF, mesh `.STL`, các file cấu hình Nav2/SLAM/geometry, `velocity_arbiter` và `clock_throttle`, nên **không cần** `yumi_robot_pkg`, `yumi_phat_bang` hay `topic_tools` để build và chạy mô phỏng Gazebo.
 
 > [!IMPORTANT]
-> `yumi_robot_pkg` và `yumi_phat_bang` **không nằm trong repo này**. Thiếu chúng thì không chạy được nhiệm vụ dò map, cả mô phỏng lẫn robot thật.
+> Khi chạy trên **robot thật** (`bounded_exploration_real/launch/real.launch.py`), vẫn cần `yumi_robot_pkg` (driver phần cứng, EKF, LiDAR, `MAP_GENERATING.launch.py`).
 
-**1. Clone vào workspace**
+**1. Clone (hoặc dùng trực tiếp repo này)**
 
 ```bash
-mkdir -p ~/yumi_phat_bang/src
-git clone https://github.com/Khoa-AIot/autonomous_mapping.git \
-  ~/yumi_phat_bang/src/autonomous_mapping
+git clone https://github.com/Khoa-AIot/autonomous_mapping.git
+cd autonomous_mapping
+git checkout feat/standalone-sim
 ```
 
 **2. Cài các gói phụ thuộc**
 
 ```bash
-cd ~/yumi_phat_bang
 source /opt/ros/jazzy/setup.bash
-rosdep install --from-paths src --ignore-src -r -y
+rosdep install --from-paths . --ignore-src -r -y
 ```
 
 **3. Build**
 
 ```bash
-colcon build --symlink-install --packages-up-to yumi_exploration_sim
+colcon build --symlink-install
 source install/setup.bash
 ```
 
@@ -198,7 +197,7 @@ source install/setup.bash
 **Terminal 1: mở Gazebo, RViz, SLAM, Nav2 và nhiệm vụ**
 
 ```bash
-cd ~/yumi_phat_bang && source install/setup.bash
+cd autonomous_mapping && source /opt/ros/jazzy/setup.bash && source install/setup.bash
 ros2 launch yumi_exploration_sim sim_exploration.launch.py \
   world:=$(ros2 pkg prefix yumi_exploration_sim)/share/yumi_exploration_sim/worlds/x5_building.sdf \
   world_name:=x5_building x:=12.58 y:=4.16 yaw:=3.14159 \
@@ -210,7 +209,7 @@ Chờ khoảng 1 phút cho mọi thứ lên hết. Robot đứng yên cho tới 
 **Terminal 2: bắt đầu dò**
 
 ```bash
-cd ~/yumi_phat_bang && source install/setup.bash
+cd autonomous_mapping && source /opt/ros/jazzy/setup.bash && source install/setup.bash
 export ROS_DOMAIN_ID=79
 ros2 service call /bounded_exploration/start std_srvs/srv/Trigger '{}'
 ```

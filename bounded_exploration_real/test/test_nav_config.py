@@ -6,7 +6,9 @@ from bounded_exploration_real.nav_config import (
     MAPPING_MAX_LINEAR_SPEED,
     adapt_nav2_config, circumradius, load_footprint)
 
-YUMI_CONFIG = Path(__file__).resolve().parents[3] / 'yumi_robot_pkg' / 'config'
+_EXTERNAL_YUMI_CONFIG = Path(__file__).resolve().parents[3] / 'yumi_robot_pkg' / 'config'
+YUMI_CONFIG = (_EXTERNAL_YUMI_CONFIG if _EXTERNAL_YUMI_CONFIG.is_dir()
+               else Path(__file__).resolve().parents[2] / 'yumi_exploration_sim' / 'config')
 
 
 class YumiNavConfigTest(unittest.TestCase):

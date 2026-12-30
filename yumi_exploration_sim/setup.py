@@ -13,6 +13,8 @@ setup(
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
         ('share/' + package_name + '/worlds', glob('worlds/*.sdf')),
+        ('share/' + package_name + '/urdf', glob('urdf/*.urdf')),
+        ('share/' + package_name + '/meshes', glob('meshes/*.STL')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -24,5 +26,7 @@ setup(
         'scan_noise = yumi_exploration_sim.scan_noise:main',
         'scan_merger = yumi_exploration_sim.scan_merger:main',
         'person_patrol = yumi_exploration_sim.person_patrol:main',
+        'velocity_arbiter = yumi_exploration_sim.velocity_arbiter:main',
+        'clock_throttle = yumi_exploration_sim.clock_throttle:main',
     ]},
 )

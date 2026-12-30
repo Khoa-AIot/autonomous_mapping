@@ -1,0 +1,9 @@
+# Nominal CAD values, not calibrated hardware parameters.
+wheel_joint_separation: 0.6076
+simulation_wheel_radius: 0.08
+simulation_wheel_width: 0.07
+simulation_spawn_z: 0.165
+# Measured Yumi body footprint (1.03 x 0.60 m); matches bounded_exploration_real/nav_config.py.
+footprint: [[0.515, 0.30], [0.515, -0.30], [-0.515, -0.30], [-0.515, 0.30]]
+# CAD wheel axes: left = -Z, right = +Z. Sim model uses +Z for both.
+# Firmware must explicitly map command and encoder signs after bench testing.
